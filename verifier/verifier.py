@@ -11,7 +11,7 @@ import smtplib
 import socks
 
 from dns import resolver
-from socks_smtp import SocksSMTP as SMTP
+from .socks_smtp import SocksSMTP as SMTP
 
 blocked_keywords = ["spamhaus",
 			"proofpoint",
@@ -149,6 +149,8 @@ class Verifier:
         :returns: A 3-tuple of host_exists, deliverable and catch_all
         """
         host_exists = False
+        deliverable = False
+        catch_all = False
         with SMTP(exchange[1],
                 proxy_type=self.proxy_type,
                 proxy_addr=self.proxy_addr,
@@ -216,6 +218,8 @@ class Verifier:
             except smtplib.SMTPServerDisconnected as err:
                 lookup['message'] = "Internal Error"
             except smtplib.SMTPConnectError as err:
+                lookup['message'] = "Internal Error. Maybe blacklisted"
+            except smtplib.SMTPException as err:
                 lookup['message'] = "Internal Error. Maybe blacklisted"
 
         return lookup
